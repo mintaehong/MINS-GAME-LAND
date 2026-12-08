@@ -4,6 +4,15 @@
     "slug": "mins-game-land",
     "version": "1.0.0",
     "backgroundColor": "#FFF7EB",
-    "userInterfaceStyle": "light"
+    "userInterfaceStyle": "light",
+    "extra": {
+      "eas": {
+        "projectId": "9283539a-c7a2-4ee0-82d6-fca8937099b7"
+      }
+    },
+    "owner": "minhong1",
+    "plugins": [
+      "expo-asset"
+    ]
   }
 }
