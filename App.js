@@ -19,7 +19,7 @@ import OfficeGame from "./OfficeGame";
 import CountGame from "./CountGame";
 import NumberBaseballGame from "./NumberBaseballGame";
 import HomeAdBanner from "./HomeAdBanner";
-import { preloadGameAd } from "./gameAds";
+import { startGameAds } from "./gameAds";
 import { colors as c, gameTones } from "./theme";
 
 const gameScreens = {
@@ -133,9 +133,7 @@ function Home() {
 }
 
 export default function App() {
-  useEffect(() => {
-    preloadGameAd().catch(() => {});
-  }, []);
+  useEffect(startGameAds, []);
   return <SafeAreaProvider><StatusBar barStyle="dark-content" /><Home /></SafeAreaProvider>;
 }
 

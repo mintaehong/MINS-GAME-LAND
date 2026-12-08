@@ -2,12 +2,34 @@ import { useEffect, useRef } from "react";
 import { AppState, Platform, TurboModuleRegistry } from "react-native";
 
 const iosInterstitialId = "ca-app-pub-2528436110422130/3801003305";
-const gamesPerAd = 5;
+const adIntervalMs = 3 * 60 * 1000;
 export const useLiveAds = !__DEV__ && process.env.EXPO_PUBLIC_ADMOB_LIVE === "true";
 
 let adsReady;
 let interstitial;
-let completedGames = 0;
+let foregroundMs = 0;
+let activeSince = null;
+let showingAd = false;
+
+function updateAdClock(active) {
+  const now = performance.now();
+  if ((!active || showingAd) && activeSince !== null) {
+    foregroundMs += now - activeSince;
+    activeSince = null;
+  } else if (active && !showingAd && activeSince === null) {
+    activeSince = now;
+  }
+}
+
+export function startGameAds() {
+  const subscription = AppState.addEventListener("change", (state) => updateAdClock(state === "active"));
+  updateAdClock(AppState.currentState === "active");
+  preloadGameAd().catch(() => {});
+  return () => {
+    subscription.remove();
+    updateAdClock(false);
+  };
+}
 
 async function loadAds() {
   const ads = require("react-native-google-mobile-ads");
@@ -28,30 +50,43 @@ export function getAds() {
   return adsReady;
 }
 
-export async function preloadGameAd() {
+async function preloadGameAd() {
   const ads = await getAds();
   if (!ads) return;
   if (!interstitial) {
     interstitial = ads.InterstitialAd.createForAdRequest(
       useLiveAds ? iosInterstitialId : ads.TestIds.INTERSTITIAL,
     );
-    interstitial.addAdEventListener(ads.AdEventType.CLOSED, () => interstitial.load());
+    interstitial.addAdEventListener(ads.AdEventType.CLOSED, () => {
+      foregroundMs = 0;
+      showingAd = false;
+      updateAdClock(AppState.currentState === "active");
+      interstitial.load();
+    });
+    interstitial.addAdEventListener(ads.AdEventType.ERROR, () => {
+      if (!showingAd) return;
+      showingAd = false;
+      updateAdClock(AppState.currentState === "active");
+    });
   }
   interstitial.load();
 }
 
 async function showGameAd() {
-  completedGames = Math.min(gamesPerAd, completedGames + 1);
-  if (completedGames < gamesPerAd || !interstitial?.loaded || AppState.currentState !== "active") {
+  if (showingAd || AppState.currentState !== "active") return;
+  const elapsed = foregroundMs + (activeSince === null ? 0 : performance.now() - activeSince);
+  if (elapsed < adIntervalMs || !interstitial?.loaded) {
     await preloadGameAd();
     return;
   }
 
-  completedGames = 0;
+  showingAd = true;
+  updateAdClock(false);
   try {
     await interstitial.show();
   } catch {
-    completedGames = gamesPerAd;
+    showingAd = false;
+    updateAdClock(AppState.currentState === "active");
     await preloadGameAd();
   }
 }
