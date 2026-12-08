@@ -1,5 +1,5 @@
-import { LocalizedText as Text } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,9 +7,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
-import GameButton from "./GameButton";
-import { colors as c } from "./theme";
-import { GameHeader, MinMascot, MinReaction, runReaction, gameUI } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { colors as c } from "../../theme";
+import { GameHeader, MinMascot, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "bridge-game.best-points";
 const previewCount = 5;
@@ -63,10 +63,10 @@ export default function BridgeGame({ onExit }) {
   const deadline = useRef(0);
   const animation = useRef(new Animated.Value(1)).current;
   const bonusMotion = useRef(new Animated.Value(0)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const leap = useAudioPlayer(require("./assets/audio/close.wav"));
-  const splash = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const leap = useAudioPlayer(require("../../assets/audio/close.wav"));
+  const splash = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
   const timeout = useRef(null);
 
   useEffect(() => {

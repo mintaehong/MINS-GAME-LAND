@@ -1,15 +1,15 @@
-import { LocalizedText as Text, translate } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, translate } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
-import GameButton from "./GameButton";
+import GameButton from "../../GameButton";
 import { boardWidth, puppyHeight, puppyWidthAt, floorY, platform, supportsTower } from "./puppyPhysics";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, StackPuppy, runReaction, gameUI } from "./GameChrome";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, StackPuppy, runReaction, gameUI } from "../../GameChrome";
 
 // The original key keeps records earned before the mascot change.
 const recordKey = "cat-stack.best";
@@ -34,10 +34,10 @@ export default function PuppyStackGame({ onExit }) {
   const [frame, setFrame] = useState(model.current);
   const [best, setBest] = useState(null);
   const [record, setRecord] = useState(false);
-  const dropSound = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const landSound = useAudioPlayer(require("./assets/audio/close.wav"));
-  const failSound = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
+  const dropSound = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const landSound = useAudioPlayer(require("../../assets/audio/close.wav"));
+  const failSound = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
 
   useEffect(() => {
     let active = true;

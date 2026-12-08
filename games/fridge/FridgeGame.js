@@ -1,5 +1,5 @@
-import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,10 +7,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
-import GameButton from "./GameButton";
+import GameButton from "../../GameButton";
 import { canPlace, createFridge, rotate } from "./fridgePuzzle";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, gameUI } from "./GameChrome";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "fridge-game.best";
 const foods = [
@@ -166,10 +166,10 @@ export default function FridgeGame({ onExit }) {
   const rootRef = useRef(null);
   const gridRef = useRef(null);
   const pulse = useRef(new Animated.Value(0)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const success = useAudioPlayer(require("./assets/audio/success.wav"));
-  const miss = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const records = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const success = useAudioPlayer(require("../../assets/audio/success.wav"));
+  const miss = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const records = useAudioPlayer(require("../../assets/audio/record.wav"));
   const cellSize = boardSize / puzzle.side;
   const remaining = puzzle.pieces.filter((piece) => !placements.some(({ id }) => id === piece.id));
   const full = remaining.length === 0;

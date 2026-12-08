@@ -1,14 +1,14 @@
-import { LocalizedText as Text, formatMessage } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, formatMessage } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
-import GameButton from "./GameButton";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, runReaction, gameUI } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "signal-game.best-success-average";
 const green = c.green;
@@ -35,10 +35,10 @@ export default function SignalGame({ onExit }) {
   const unlockedAt = useRef(0);
   const timers = useRef({ signal: null, fake: null });
   const bounce = useRef(new Animated.Value(0)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const success = useAudioPlayer(require("./assets/audio/close.wav"));
-  const miss = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const success = useAudioPlayer(require("../../assets/audio/close.wav"));
+  const miss = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
   const onTimeout = useRef(null);
 
   useEffect(() => {

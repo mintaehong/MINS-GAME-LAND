@@ -1,14 +1,14 @@
-import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
-import GameButton from "./GameButton";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, runReaction, gameUI } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "color-game.best";
 const timeKey = "color-game.best-time-30";
@@ -73,10 +73,10 @@ export default function ColorGame({ onExit }) {
   const locked = useRef(false);
   const next = useRef(null);
   const motion = useRef(new Animated.Value(0)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const wrongSound = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
-  const success = useAudioPlayer(require("./assets/audio/success.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const wrongSound = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
+  const success = useAudioPlayer(require("../../assets/audio/success.wav"));
   const round = deck[roundIndex];
   const battle = mode === "battle";
 

@@ -5,7 +5,7 @@ export default {
   "딱 10초": "Perfect Timing", "너만 색이 달라": "Odd Color Out", "강아지 쌓기": "Puppy Stack",
   "딱 맞춰": "Size Match", "거스름돈 주세요": "Make Change", "기억나?": "Remember It?",
   "냉장고 테트리스": "Fridge Puzzle", "누르지 마!": "Don’t Tap!", "징검다리": "Stepping Stones",
-  "정확히 반반": "Perfect Half", "월급 루팡": "Office Sneak", "몇 개게?": "How Many?", "민이 숫자야구": "Min’s Number Baseball",
+  "정확히 반반": "Perfect Half", "월급 루팡": "Office Sneak", "몇 개게?": "How Many?", "숫자야구": "Number Baseball",
   "타이밍": "Timing", "순발력": "Quick Thinking", "물리": "Physics", "감각": "Precision", "두뇌": "Brain Game",
   "기억력": "Memory", "퍼즐": "Puzzle", "반응속도": "Reaction", "무한 기록": "Endless", "감각 퍼즐": "Precision Puzzle", "관찰력": "Observation",
   "0.50~10.00초 사이의 목표 시간을 맞혀요.": "Aim for a target between 0.50 and 10.00 seconds.",

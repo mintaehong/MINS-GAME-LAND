@@ -1,5 +1,5 @@
-import { LocalizedText as Text, LocalizedAnimatedText, formatMessage, translate } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, LocalizedAnimatedText, formatMessage, translate } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,12 +7,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import Svg, { ClipPath, Defs, Ellipse, G, Image as SvgImage, Path, Rect } from "react-native-svg";
-import GameButton from "./GameButton";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, runReaction, gameUI } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "office-game.best";
-const bossSheet = require("./assets/mascot/min-boss.png");
+const bossSheet = require("../../assets/mascot/min-boss.png");
 const pointsKey = "office-game.best-points";
 const shift = 30000;
 const seconds = (ms) => (ms / 1000).toFixed(1);
@@ -91,10 +91,10 @@ export default function OfficeGame({ onExit }) {
   const heldPointer = useRef(null);
   const tick = useRef(null);
   const bonusMotion = useRef(new Animated.Value(1)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const success = useAudioPlayer(require("./assets/audio/success.wav"));
-  const miss = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const success = useAudioPlayer(require("../../assets/audio/success.wav"));
+  const miss = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
 
   useEffect(() => {
     let active = true;

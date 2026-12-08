@@ -1,5 +1,5 @@
-import { LocalizedText as Text, formatMessage, translate } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, formatMessage, translate } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,13 +7,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import Svg, { Path } from "react-native-svg";
-import GameButton from "./GameButton";
-import { GameHeader, MinMascot, MinReaction, runReaction } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { GameHeader, MinMascot, MinReaction, runReaction } from "../../GameChrome";
 import { comparePlayers, difficulties, drawNumber, judgeNumber } from "./numberBaseball";
-import { colors as c } from "./theme";
+import { colors as c } from "../../theme";
 
 const recordKey = "number-baseball.records";
-const title = "민이 숫자야구";
+const title = "숫자야구";
 const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "delete", "0", "submit"];
 const player = (answer) => ({ answer, guesses: [], notes: Array(answer.length).fill(""), elapsed: 0, won: false, done: false });
 const clock = (ms) => {
@@ -81,11 +81,11 @@ export default function NumberBaseballGame({ onExit }) {
   const locked = useRef(false);
   const swing = useRef(new Animated.Value(0)).current;
   const history = useRef(null);
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const hit = useAudioPlayer(require("./assets/audio/close.wav"));
-  const homeRun = useAudioPlayer(require("./assets/audio/success.wav"));
-  const fail = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const recordSound = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const hit = useAudioPlayer(require("../../assets/audio/close.wav"));
+  const homeRun = useAudioPlayer(require("../../assets/audio/success.wav"));
+  const fail = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const recordSound = useAudioPlayer(require("../../assets/audio/record.wav"));
   const active = players[turn];
   const last = active?.guesses.at(-1);
   const duel = mode === "duel";

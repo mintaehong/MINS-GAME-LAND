@@ -1,5 +1,5 @@
-import { LocalizedText as Text, formatMessage, translate, LocalizedAnimatedText } from "./localization";
-import { useCompletedGameAd } from "./gameAds";
+import { LocalizedText as Text, formatMessage, translate, LocalizedAnimatedText } from "../../localization";
+import { useCompletedGameAd } from "../../gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -7,9 +7,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import GameButton from "./GameButton";
-import { colors as c } from "./theme";
-import { GameHeader, MinReaction, runReaction, gameUI } from "./GameChrome";
+import GameButton from "../../GameButton";
+import { colors as c } from "../../theme";
+import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
 const recordKey = "change-game.best";
 const denominations = [100, 500, 1000, 5000, 10000];
@@ -110,10 +110,10 @@ export default function ChangeGame({ onExit }) {
   const [rushMessage, setRushMessage] = useState("");
   const deadline = useRef(null);
   const reaction = useRef(new Animated.Value(0)).current;
-  const tap = useAudioPlayer(require("./assets/audio/tap.wav"));
-  const success = useAudioPlayer(require("./assets/audio/close.wav"));
-  const failure = useAudioPlayer(require("./assets/audio/miss.wav"));
-  const record = useAudioPlayer(require("./assets/audio/record.wav"));
+  const tap = useAudioPlayer(require("../../assets/audio/tap.wav"));
+  const success = useAudioPlayer(require("../../assets/audio/close.wav"));
+  const failure = useAudioPlayer(require("../../assets/audio/miss.wav"));
+  const record = useAudioPlayer(require("../../assets/audio/record.wav"));
   const selected = picked.reduce((sum, value) => sum + value, 0);
   const done = lives === 0;
   useCompletedGameAd(done);

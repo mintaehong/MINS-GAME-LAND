@@ -8,29 +8,10 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { games } from "./games";
 import { GameIcon } from "./GameArt";
 import { MinMascot } from "./GameChrome";
-import TimingGame from "./TimingGame";
-import ColorGame from "./ColorGame";
-import PuppyStackGame from "./PuppyStackGame";
-import MatchGame from "./MatchGame";
-import ChangeGame from "./ChangeGame";
-import MemoryGame from "./MemoryGame";
-import FridgeGame from "./FridgeGame";
-import SignalGame from "./SignalGame";
-import BridgeGame from "./BridgeGame";
-import SliceGame from "./SliceGame";
-import OfficeGame from "./OfficeGame";
-import CountGame from "./CountGame";
-import NumberBaseballGame from "./NumberBaseballGame";
 import HomeAdBanner from "./HomeAdBanner";
 import GameButton from "./GameButton";
 import { startGameAds } from "./gameAds";
 import { colors as c, gameTones } from "./theme";
-
-const gameScreens = {
-  timing: TimingGame, colors: ColorGame, puppy: PuppyStackGame, match: MatchGame, change: ChangeGame,
-  memory: MemoryGame, fridge: FridgeGame, signal: SignalGame, bridge: BridgeGame, slice: SliceGame, office: OfficeGame,
-  count: CountGame, numberBaseball: NumberBaseballGame,
-};
 
 const languageKey = "settings.language";
 const languageOptions = [
@@ -87,7 +68,7 @@ function Home({ preference, onSelectLanguage }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const entrance = useRef(new Animated.Value(0)).current;
   const scroll = useRef(new Animated.Value(0)).current;
-  const GameScreen = gameScreens[activeGame];
+  const GameScreen = games.find((game) => game.id === activeGame)?.Screen;
 
   useEffect(() => {
     const animation = Animated.spring(entrance, { toValue: 1, speed: 15, bounciness: 5, useNativeDriver: true });
@@ -160,7 +141,7 @@ function Home({ preference, onSelectLanguage }) {
           </>
         }
         renderItem={({ item }) => {
-          const playable = Boolean(gameScreens[item.id]);
+          const playable = Boolean(item.Screen);
           return (
             <Pressable disabled={!playable} accessibilityRole={playable ? "button" : undefined}
               accessibilityLabel={translate(item.title) + translate(playable ? " 플레이" : " 준비 중")}
