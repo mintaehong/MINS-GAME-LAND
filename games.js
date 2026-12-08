@@ -1,0 +1,16 @@
+export const games = [
+  { id: "timing", title: "딱 10초", category: "타이밍", icon: "timing", description: "0.50~10.00초 사이의 목표 시간을 맞혀요." },
+  { id: "colors", title: "너만 색이 달라", category: "순발력", icon: "colors", description: "색이 다른 칸을 찾아 30문제를 빠르게 풀어요." },
+  { id: "puppy", title: "강아지 쌓기", category: "물리", icon: "puppy", description: "움직이는 강아지를 떨어뜨려 높이 쌓아요." },
+  { id: "match", title: "딱 맞춰", category: "감각", icon: "target", description: "원을 키워 목표 원의 크기에 맞춰요." },
+  { id: "change", title: "거스름돈 주세요", category: "두뇌", icon: "coin", description: "손님에게 정확한 거스름돈을 돌려줘요." },
+  { id: "memory", title: "기억나?", category: "기억력", icon: "memory", description: "숫자의 위치를 기억해서 순서대로 눌러요." },
+  { id: "fridge", title: "냉장고 테트리스", category: "퍼즐", icon: "fridge", description: "여러 가지 식재료를 냉장고에 빈틈없이 넣어요." },
+  { id: "signal", title: "누르지 마!", category: "반응속도", icon: "signal", description: "버튼이 초록색으로 바뀌는 순간에만 눌러요." },
+  { id: "bridge", title: "징검다리", category: "무한 기록", icon: "bridge", description: "발밑 돌이 사라지기 전에 다음 돌로 건너요." },
+  { id: "slice", title: "정확히 반반", category: "감각 퍼즐", icon: "slice", description: "음식과 도형을 잘라 정확히 반으로 나눠요." },
+  { id: "office", title: "월급 루팡", category: "타이밍", icon: "phone", description: "상사가 돌아보기 전에 화면에서 손을 떼요." },
+  { id: "count", title: "몇 개게?", category: "관찰력", icon: "count", description: "잠깐 나타난 물건이 몇 개였는지 맞혀요." },
+  { id: "numberBaseball", title: "민이 숫자야구", category: "두뇌", icon: "baseball", description: "스트라이크와 볼을 단서로 숨은 숫자를 맞혀요." },
+];
+

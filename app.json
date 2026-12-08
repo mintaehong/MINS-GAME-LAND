@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "민이게임천국",
+    "slug": "mins-game-land",
+    "version": "1.0.0",
+    "backgroundColor": "#FFF7EB",
+    "userInterfaceStyle": "light"
+  }
+}
