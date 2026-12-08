@@ -1,6 +1,7 @@
+import { LocalizedText as Text, translate, LocalizedAnimatedText, formatMessage } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -147,7 +148,7 @@ export default function MatchGame({ onExit }) {
             <Text style={styles.caption}>점수 <Text style={styles.best}>{total}</Text></Text>
             <Text style={styles.caption}>기회 <Text style={styles.best}>{lives}</Text></Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="누르고 있으면 원이 커져요"
+          <Pressable accessibilityRole="button" accessibilityLabel={translate("누르고 있으면 원이 커져요")}
             disabled={done || best === null} onPressIn={begin} onPressOut={release}
             style={[styles.board, holding && styles.activeBoard, { width: board, height: board }]}>
             <Animated.View pointerEvents="none" style={[styles.canvas, done && score < passingScore && {
@@ -156,10 +157,10 @@ export default function MatchGame({ onExit }) {
               <View style={[styles.player, { width: size * board, height: size * board }]} />
               <View style={[styles.target, { width: target * board, height: target * board }]} />
             </Animated.View>
-            {great && <Animated.Text pointerEvents="none" style={[styles.spark, {
+            {great && <LocalizedAnimatedText pointerEvents="none" style={[styles.spark, {
               opacity: resultMotion,
               transform: [{ scale: resultMotion.interpolate({ inputRange: [0, 1], outputRange: [.5, 1] }) }],
-            }]}>✦</Animated.Text>}
+            }]}>✦</LocalizedAnimatedText>}
           </Pressable>
           {done ? (
             <Animated.View accessibilityLiveRegion="polite" style={[styles.result, {
@@ -171,7 +172,7 @@ export default function MatchGame({ onExit }) {
                 <Text style={styles.prompt}>{gameOver ? (newBest ? "신기록!" : "도전 종료") : result}</Text>
                 <Text style={styles.points}>{gameOver ? total : score}<Text style={styles.unit}>점</Text></Text>
                 <Text style={styles.caption}>
-                  {gameOver ? `최고 기록 ${best ?? 0}점` : earned === 0 ? "기회 −1" : combo > 1 ? `${combo} 콤보 · +${earned}점` : `+${earned}점`}
+                  {gameOver ? formatMessage`최고 기록 ${best ?? 0}점` : earned === 0 ? "기회 −1" : combo > 1 ? formatMessage`${combo} 콤보 · +${earned}점` : formatMessage`+${earned}점`}
                 </Text>
               </View>
             </Animated.View>
@@ -181,7 +182,7 @@ export default function MatchGame({ onExit }) {
         </View>
         {gameOver
           ? <GameButton label="다시 도전" onPress={restart} />
-          : <Text style={styles.instructions}>{combo > 1 ? `${combo} 콤보` : "95점 이상이면 통과 · 97점 이상이면 콤보"}</Text>}
+          : <Text style={styles.instructions}>{combo > 1 ? formatMessage`${combo} 콤보` : "95점 이상이면 통과 · 97점 이상이면 콤보"}</Text>}
       </ScrollView>
     </SafeAreaView>
   );

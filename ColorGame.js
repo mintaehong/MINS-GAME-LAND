@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -13,13 +14,13 @@ const recordKey = "color-game.best";
 const timeKey = "color-game.best-time-30";
 const total = 30;
 const hues = [0, 28, 55, 91, 122, 151, 178, 207, 230, 265, 300, 332];
-const formatTime = (milliseconds) => `${(milliseconds / 1000).toFixed(2)}초`;
+const formatTime = (milliseconds) => formatMessage`${(milliseconds / 1000).toFixed(2)}초`;
 
 function battleResult(first, second) {
   const difference = first.score === total && second.score === total
     ? second.time - first.time
     : first.score - second.score;
-  return difference === 0 ? "무승부!" : `${difference > 0 ? 1 : 2}P 승리!`;
+  return difference === 0 ? "무승부!" : formatMessage`${difference > 0 ? 1 : 2}P 승리!`;
 }
 
 function createRound(score, previousRound, random = Math.random) {
@@ -205,9 +206,9 @@ export default function ColorGame({ onExit }) {
                   ]} />)}
                 </View>)}
               </View>
-              <Text style={styles.prompt}>{!mode ? "30문제 도전" : battle ? `${results.length + 1}P 차례` : "30문제 도전"}</Text>
+              <Text style={styles.prompt}>{!mode ? "30문제 도전" : battle ? formatMessage`${results.length + 1}P 차례` : "30문제 도전"}</Text>
               <Text style={styles.caption}>{!mode ? "색이 다른 칸을 찾아요" : "시작을 누르면 시간이 흘러요."}</Text>
-              {!mode && <Text style={styles.caption}>최고 {best ?? "–"}개{bestTime !== null ? ` · 최단 ${formatTime(bestTime)}` : ""}</Text>}
+              {!mode && <Text style={styles.caption}>최고 {best ?? "–"}개{bestTime !== null ? formatMessage` · 최단 ${formatTime(bestTime)}` : ""}</Text>}
             </View>
             <View style={styles.actions}>
               {!mode ? (
@@ -224,10 +225,10 @@ export default function ColorGame({ onExit }) {
           <View style={styles.scores}>
             <View style={styles.score}>
               <Text style={styles.caption}>점수</Text>
-              <Animated.Text accessibilityLiveRegion="polite" style={[styles.number, {
+              <LocalizedAnimatedText accessibilityLiveRegion="polite" style={[styles.number, {
                 transform: [{ translateY: picked !== null && !finished
                   ? motion.interpolate({ inputRange: [0, .4, 1], outputRange: [0, -8, 0] }) : 0 }],
-              }]}>{score}/{total}</Animated.Text>
+              }]}>{score}/{total}</LocalizedAnimatedText>
             </View>
             <View style={styles.score}>
               <Text style={styles.caption}>시간</Text>
@@ -238,7 +239,7 @@ export default function ColorGame({ onExit }) {
             {matchFinished ? battleResult(...results) : finished
               ? battle ? (wrongAnswer ? "1P 도전 종료" : "1P 완주!")
                 : record ? "신기록!" : wrongAnswer ? "틀렸어요!" : "30문제 완주!"
-              : battle ? `${results.length + 1}P · 색이 다른 칸을 찾아요` : "색이 다른 칸을 찾아요"}
+              : battle ? formatMessage`${results.length + 1}P · 색이 다른 칸을 찾아요` : "색이 다른 칸을 찾아요"}
           </Text>
           {finished && <MinReaction outcome={outcome} size={wrongAnswer && !battle ? 82 : 123} />}
           {(!finished || !battle) && score < total && (
@@ -253,7 +254,7 @@ export default function ColorGame({ onExit }) {
                   const selected = index === picked;
                   return (
                     <Pressable key={column} accessibilityRole="button"
-                      accessibilityLabel={`${row + 1}행 ${column + 1}열`}
+                      accessibilityLabel={formatMessage`${row + 1}행 ${column + 1}열`}
                       disabled={finished || picked !== null || best === null} onPress={() => choose(index)}
                       style={({ pressed }) => [styles.tile, {
                         width: tileSize, height: tileSize,

@@ -1,6 +1,7 @@
+import { LocalizedText as Text, translate } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -280,7 +281,7 @@ export default function SliceGame({ onExit }) {
           </Animated.View>
         ) : <View style={styles.stage}>
           <Text style={styles.foodName}>{round.food.name}</Text>
-          <View accessible accessibilityLabel="도형을 가로질러 그을 영역" {...boardHandlers}
+          <View accessible accessibilityLabel={translate("도형을 가로질러 그을 영역")} {...boardHandlers}
             style={[styles.board, { width: size, height: size }, Platform.OS === "web" && styles.webBoard]}>
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
               <Svg width={size} height={size} viewBox="0 0 300 300" accessible={false}>

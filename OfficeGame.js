@@ -1,6 +1,7 @@
+import { LocalizedText as Text, LocalizedAnimatedText, formatMessage, translate } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -304,10 +305,10 @@ export default function OfficeGame({ onExit }) {
         <View style={styles.stage}>
           {ended ? <MinReaction size={176} outcome={outcome} /> : <View style={[styles.office, warning && styles.warning, watching && styles.watch]}>
             <Boss state={caught ? "caught" : frame.phase} />
-            {playing && frame.last && <Animated.Text pointerEvents="none" style={[styles.bonus, {
+            {playing && frame.last && <LocalizedAnimatedText pointerEvents="none" style={[styles.bonus, {
               opacity: bonusMotion.interpolate({ inputRange: [0, .55, 1], outputRange: [1, 1, 0] }),
               transform: [{ translateY: bonusMotion.interpolate({ inputRange: [0, 1], outputRange: [0, -22] }) }],
-            }]}>+{frame.last.points}점</Animated.Text>}
+            }]}>+{frame.last.points}점</LocalizedAnimatedText>}
           </View>}
           <View style={styles.riskSlot}>
             {recentClose ? <View style={styles.closeRow}>
@@ -331,10 +332,10 @@ export default function OfficeGame({ onExit }) {
             {frame.state === "ready" ? "딴짓한 시간을 기록해요" : ended && record ? "신기록!" : prompt}
           </Text>
           {ended && record && <Text style={styles.caption}>{prompt}</Text>}
-          <Text style={styles.caption}>{ended ? `최고 ${bestPoints.toFixed(1)}점 · 최장 ${seconds(best ?? 0)}초`
+          <Text style={styles.caption}>{ended ? formatMessage`최고 ${bestPoints.toFixed(1)}점 · 최장 ${seconds(best ?? 0)}초`
             : frame.state === "ready" ? "들키기 직전에 숨기면 아슬아슬 보너스!"
               : warning ? "돌아보기 전에 손을 떼요" : watching ? "시선이 돌아갈 때까지 기다려요"
-                : frame.holding ? `${frame.task.action.label} 반복 중`
+                : frame.holding ? formatMessage`${frame.task.action.label} 반복 중`
                   : "상사가 돌아보기 전에 폰을 숨겨요"}</Text>
         </View>
         <View {...retryHandlers}
@@ -346,7 +347,7 @@ export default function OfficeGame({ onExit }) {
                 const cooldown = action.id === "alert" && !task ? Math.max(0, frame.alertReadyAt - frame.updated) : 0;
                 const progress = task ? Math.max(0, Math.min(1, 1 - (task.ends - frame.updated) / task.interval)) : 0;
                 return (
-                  <Pressable key={action.id} accessibilityRole="button" accessibilityLabel={action.label}
+                  <Pressable key={action.id} accessibilityRole="button" accessibilityLabel={translate(action.label)}
                     disabled={cooldown > 0}
                     onPressIn={Platform.OS === "web" ? undefined : () => beginAction(action)}
                     onPressOut={Platform.OS === "web" ? undefined : () => releaseAction(action.id)}
@@ -363,8 +364,8 @@ export default function OfficeGame({ onExit }) {
                       <Phone open={!!task} action={action.id} />
                       <Text style={styles.holdLabel}>{action.label}</Text>
                       <Text style={styles.actionDetail}>
-                        {cooldown > 0 ? `대기 ${seconds(Math.ceil(cooldown / 100) * 100)}초`
-                          : `+${action.points}점 · ${action.wait ? seconds(action.wait) + "초" : "즉시"}`}
+                        {cooldown > 0 ? formatMessage`대기 ${seconds(Math.ceil(cooldown / 100) * 100)}초`
+                          : formatMessage`+${action.points}점 · ${action.wait ? formatMessage`${seconds(action.wait)}초` : "즉시"}`}
                       </Text>
                       <View style={styles.actionTrack}>
                         <View style={[styles.actionBar, { width: `${100 * (cooldown > 0 ? 1 - cooldown / alertCooldown : progress)}%` }]} />

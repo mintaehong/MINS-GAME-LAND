@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -181,7 +182,7 @@ export default function MemoryGame({ onExit }) {
   const outcome = runReaction({ record: done && record, success: phase === "clear", close: score > 0 && score >= best * .75 });
   const prompt = {
     show: "숫자의 위치를 기억해요",
-    input: puzzle?.reverse ? "이번엔 거꾸로!" : `${nextNumber}번 칸을 찾아요`,
+    input: puzzle?.reverse ? "이번엔 거꾸로!" : formatMessage`${nextNumber}번 칸을 찾아요`,
     clear: "기억했어요! +1",
     done: record ? "신기록!" : timedOut ? "시간 초과!" : "순서가 달라요!",
   };
@@ -216,9 +217,9 @@ export default function MemoryGame({ onExit }) {
                   width: `${100 * remaining / puzzle.inputFor}%`,
                 }]} />}
               </View>
-              <Animated.Text accessibilityLiveRegion="polite" style={[styles.headline, phase === "clear" && {
+              <LocalizedAnimatedText accessibilityLiveRegion="polite" style={[styles.headline, phase === "clear" && {
                 transform: [{ translateY: motion.interpolate({ inputRange: [0, 1], outputRange: [9, 0] }) }],
-              }]}>{prompt[phase]}</Animated.Text>
+              }]}>{prompt[phase]}</LocalizedAnimatedText>
               {(done || phase === "clear") && <MinReaction size={done ? 86 : 66}
                 outcome={outcome} />}
               <Animated.View style={[styles.board, { width: boardSize, gap }, done && {
@@ -236,7 +237,7 @@ export default function MemoryGame({ onExit }) {
                       const expected = done && orderIndex + 1 === nextNumber;
                       return (
                         <Pressable key={column} accessibilityRole="button"
-                          accessibilityLabel={`${row + 1}행 ${column + 1}열${showingNumber ? `, ${orderIndex + 1}번` : ""}`}
+                          accessibilityLabel={formatMessage`${row + 1}행 ${column + 1}열${showingNumber ? formatMessage`, ${orderIndex + 1}번` : ""}`}
                           disabled={phase !== "input" || picked} onPress={() => pick(index)}
                           style={({ pressed }) => [styles.tile, { width: tileSize, height: tileSize },
                             showingNumber && styles.numbered, picked && styles.picked, expected && styles.expected,
@@ -251,9 +252,9 @@ export default function MemoryGame({ onExit }) {
                 ))}
               </Animated.View>
               <Text style={styles.caption}>
-                {done ? `${timedOut && record ? "시간 초과! " : ""}테두리가 있는 칸이 ${nextNumber}번이에요.`
-                  : phase === "input" && puzzle.reverse ? `${nextNumber}번 칸을 찾아요`
-                    : `${puzzle.order.length}개의 숫자`}
+                {done ? formatMessage`${timedOut && record ? "시간 초과! " : ""}테두리가 있는 칸이 ${nextNumber}번이에요.`
+                  : phase === "input" && puzzle.reverse ? formatMessage`${nextNumber}번 칸을 찾아요`
+                    : formatMessage`${puzzle.order.length}개의 숫자`}
               </Text>
             </View>
             {done && <GameButton label="다시 하기" onPress={start} />}

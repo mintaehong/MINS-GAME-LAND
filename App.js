@@ -1,5 +1,8 @@
+import { LocalizedText as Text, deviceLanguage, setLanguage, translate } from "./localization";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, BackHandler, Pressable, StatusBar, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Animated, BackHandler, Modal, Pressable, StatusBar, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useLocales } from "expo-localization";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { games } from "./games";
@@ -19,6 +22,7 @@ import OfficeGame from "./OfficeGame";
 import CountGame from "./CountGame";
 import NumberBaseballGame from "./NumberBaseballGame";
 import HomeAdBanner from "./HomeAdBanner";
+import GameButton from "./GameButton";
 import { startGameAds } from "./gameAds";
 import { colors as c, gameTones } from "./theme";
 
@@ -27,6 +31,39 @@ const gameScreens = {
   memory: MemoryGame, fridge: FridgeGame, signal: SignalGame, bridge: BridgeGame, slice: SliceGame, office: OfficeGame,
   count: CountGame, numberBaseball: NumberBaseballGame,
 };
+
+const languageKey = "settings.language";
+const languageOptions = [
+  { value: "system", label: "기기 언어" },
+  { value: "ko", label: "한국어" },
+  { value: "en", label: "English" },
+];
+
+function LanguageSettings({ visible, preference, onSelect, onClose }) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.settingsOverlay}>
+        <Pressable style={StyleSheet.absoluteFill} accessible={false} onPress={onClose} />
+        <View style={styles.settingsPanel} accessibilityViewIsModal>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>설정</Text>
+          <Text style={styles.settingsLabel}>언어</Text>
+          {languageOptions.map(({ value, label }) => {
+            const selected = value === preference;
+            return (
+              <Pressable key={value} accessibilityRole="radio" accessibilityState={{ checked: selected }}
+                onPress={() => onSelect(value)}
+                style={({ pressed }) => [styles.languageOption, selected && styles.languageSelected, pressed && styles.pressed]}>
+                <Text style={styles.languageLabel}>{label}</Text>
+                {selected && <Text accessible={false} style={styles.languageLabel}>✓</Text>}
+              </Pressable>
+            );
+          })}
+          <GameButton label="닫기" onPress={onClose} />
+        </View>
+      </View>
+    </Modal>
+  );
+}
 
 function SkyScenery() {
   return (
@@ -43,10 +80,11 @@ function SkyScenery() {
   );
 }
 
-function Home() {
+function Home({ preference, onSelectLanguage }) {
   const { width } = useWindowDimensions();
   const [activeGame, setActiveGame] = useState(null);
   const [search, setSearch] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const entrance = useRef(new Animated.Value(0)).current;
   const scroll = useRef(new Animated.Value(0)).current;
   const GameScreen = gameScreens[activeGame];
@@ -70,7 +108,7 @@ function Home() {
 
   const query = search.trim().toLowerCase();
   const matches = games.filter(({ title, category }) =>
-    [title, category].some((value) => value.toLowerCase().includes(query))
+    [title, category, translate(title), translate(category)].some((value) => value.toLowerCase().includes(query))
   );
 
   return (
@@ -79,7 +117,7 @@ function Home() {
         style={styles.page}
         data={matches}
         numColumns={3}
-        keyExtractor={(game) => game.title}
+        keyExtractor={(game) => game.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         columnWrapperStyle={styles.row}
@@ -90,8 +128,17 @@ function Home() {
           <>
             <View style={styles.banner}>
               <SkyScenery />
+              <Pressable accessibilityRole="button" accessibilityLabel={translate("설정")}
+                onPress={() => setSettingsOpen(true)}
+                style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}>
+                <Svg width={23} height={23} viewBox="0 0 24 24" accessible={false}>
+                  <Path d="m10 3-.6 2.2-1.7 1-2.2-.6-2 3.5L5 10.7v2.6l-1.5 1.6 2 3.5 2.2-.6 1.7 1 .6 2.2h4l.6-2.2 1.7-1 2.2.6 2-3.5-1.5-1.6v-2.6l1.5-1.6-2-3.5-2.2.6-1.7-1L14 3Z"
+                    fill="none" stroke={c.text} strokeWidth={1.8} strokeLinejoin="round" />
+                  <Circle cx="12" cy="12" r="3" fill="none" stroke={c.text} strokeWidth={1.8} />
+                </Svg>
+              </Pressable>
               <View style={styles.brand}>
-                <Text accessibilityRole="header" accessibilityLabel="민이게임천국" style={[styles.title, styles.titleAccent]}>민이</Text>
+                <Text accessibilityRole="header" accessibilityLabel={translate("민이게임천국")} style={[styles.title, styles.titleAccent]}>민이</Text>
                 <Text style={styles.title}>게임천국</Text>
                 <Text style={styles.kicker}>MIN’S GAME LAND</Text>
               </View>
@@ -107,7 +154,7 @@ function Home() {
             </View>
             <View style={styles.section}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>미니게임</Text>
-              <TextInput accessibilityLabel="게임 검색" placeholder="게임 검색" placeholderTextColor={c.muted}
+              <TextInput accessibilityLabel={translate("게임 검색")} placeholder={translate("게임 검색")} placeholderTextColor={c.muted}
                 value={search} onChangeText={setSearch} returnKeyType="search" style={styles.search} />
             </View>
           </>
@@ -116,7 +163,7 @@ function Home() {
           const playable = Boolean(gameScreens[item.id]);
           return (
             <Pressable disabled={!playable} accessibilityRole={playable ? "button" : undefined}
-              accessibilityLabel={item.title + (playable ? " 플레이" : " 준비 중")}
+              accessibilityLabel={translate(item.title) + translate(playable ? " 플레이" : " 준비 중")}
               onPress={() => setActiveGame(item.id)}
               style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
               <View style={[styles.icon, { backgroundColor: gameTones[item.icon] }]}><GameIcon kind={item.icon} size={52} /></View>
@@ -128,13 +175,37 @@ function Home() {
         ListEmptyComponent={<Text style={styles.empty}>검색 결과가 없어요.</Text>}
       />
       <HomeAdBanner />
+      <LanguageSettings visible={settingsOpen} preference={preference}
+        onSelect={(value) => { setSearch(""); onSelectLanguage(value); }} onClose={() => setSettingsOpen(false)} />
     </SafeAreaView>
   );
 }
 
 export default function App() {
+  const locales = useLocales();
+  const [preference, setPreference] = useState(null);
+
   useEffect(startGameAds, []);
-  return <SafeAreaProvider><StatusBar barStyle="dark-content" /><Home /></SafeAreaProvider>;
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(languageKey).catch(() => null).then((stored) => {
+      if (mounted) setPreference(stored === "ko" || stored === "en" ? stored : "system");
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  function selectLanguage(value) {
+    setPreference(value);
+    AsyncStorage.setItem(languageKey, value).catch(() => {});
+  }
+
+  setLanguage(preference === "ko" || preference === "en" ? preference : deviceLanguage(locales));
+  return (
+    <SafeAreaProvider>
+      <StatusBar barStyle="dark-content" />
+      {preference === null ? <View style={styles.homeSafe} /> : <Home preference={preference} onSelectLanguage={selectLanguage} />}
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -147,6 +218,16 @@ const styles = StyleSheet.create({
   title: { color: c.text, fontSize: 38, lineHeight: 43, fontWeight: "900", letterSpacing: -2.4, textShadowColor: c.white, textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 1 },
   titleAccent: { color: c.primary, fontSize: 45, lineHeight: 49, textShadowColor: c.text, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
   art: { right: 3, bottom: 12, position: "absolute" },
+  settingsButton: { position: "absolute", zIndex: 2, top: 10, right: 10, width: 46, height: 46, borderRadius: 15,
+    borderWidth: 1.5, borderBottomWidth: 3, borderColor: c.text, backgroundColor: c.white, alignItems: "center", justifyContent: "center" },
+  settingsOverlay: { flex: 1, backgroundColor: "#2617449E", justifyContent: "center", alignItems: "center", padding: 24 },
+  settingsPanel: { width: "100%", maxWidth: 360, backgroundColor: c.background, borderRadius: 24,
+    borderWidth: 2, borderBottomWidth: 5, borderColor: c.text, padding: 20, gap: 10 },
+  settingsLabel: { color: c.muted, fontSize: 14, fontWeight: "800", marginTop: 3 },
+  languageOption: { minHeight: 48, paddingHorizontal: 14, justifyContent: "space-between", alignItems: "center",
+    flexDirection: "row", backgroundColor: c.white, borderWidth: 1.5, borderColor: c.line, borderRadius: 12 },
+  languageSelected: { backgroundColor: c.yellowLight, borderColor: c.text },
+  languageLabel: { color: c.text, fontSize: 16, fontWeight: "800" },
   section: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 20, marginBottom: 15 },
   sectionTitle: { color: c.text, fontSize: 24, fontWeight: "900", letterSpacing: -.7 },
   search: { width: "46%", minHeight: 43, paddingHorizontal: 12, color: c.text, backgroundColor: c.white, borderRadius: 12, borderWidth: 1.5, borderColor: c.line },

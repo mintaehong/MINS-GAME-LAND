@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -180,12 +181,12 @@ export default function SignalGame({ onExit }) {
             <MinReaction outcome={outcome} size={phase === "handoff" ? 104 : 136} />
             <Text accessibilityRole="header" style={styles.prompt}>
               {phase === "handoff" ? "2P에게 휴대폰을 건네주세요"
-                : battle ? winner === 0 ? "무승부!" : `${winner < 0 ? 1 : 2}P 승리!`
+                : battle ? winner === 0 ? "무승부!" : formatMessage`${winner < 0 ? 1 : 2}P 승리!`
                   : record ? "평균 신기록!" : "5회 도전 완료"}
             </Text>
             {results.map((samples, index) => (
               <View key={index} style={styles.result}>
-                <Text style={styles.caption}>{battle ? `${index + 1}P 평균` : "내 평균"}</Text>
+                <Text style={styles.caption}>{battle ? formatMessage`${index + 1}P 평균` : "내 평균"}</Text>
                 <Text style={styles.mean}>{format(average(samples))}</Text>
                 <Text style={styles.caption}>{samples.map((time) => `${time}ms`).join(" · ")}</Text>
               </View>
@@ -201,7 +202,7 @@ export default function SignalGame({ onExit }) {
               { scale: bounce.interpolate({ inputRange: [-1, 0, 1], outputRange: [1, 1, .93] }) },
               { translateX: bounce.interpolate({ inputRange: [-1, -.75, -.5, -.25, 0, 1], outputRange: [-8, 7, -5, 2, 0, 0] }) },
             ] }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`신호 버튼, ${label}`}
+              <Pressable accessibilityRole="button" accessibilityLabel={formatMessage`신호 버튼, ${label}`}
                 disabled={!available} onPressIn={Platform.OS === "web" ? undefined : hit}
                 onPress={Platform.OS === "web" ? hit : undefined}
                 style={({ pressed }) => [styles.signal, { width: signalSize, height: signalSize, borderRadius: signalSize / 2 },

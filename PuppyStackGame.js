@@ -1,6 +1,7 @@
+import { LocalizedText as Text, translate } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -160,7 +161,7 @@ export default function PuppyStackGame({ onExit }) {
           <Text style={styles.caption}>최고 기록 <Text style={styles.number}>{best ?? "–"}</Text></Text>
         </View>
         <View style={styles.playArea}>
-        <Pressable accessibilityRole="button" accessibilityLabel="강아지 떨어뜨리기"
+        <Pressable accessibilityRole="button" accessibilityLabel={translate("강아지 떨어뜨리기")}
           disabled={frame.phase !== "aim"} onPress={drop} style={[styles.board, { width: boardWidth * scale, height: boardHeight * scale }]}>
           <View pointerEvents="none" style={[styles.rail, { left: 28 * scale, right: 28 * scale, top: 28 * scale }]} />
           <View pointerEvents="none" style={[styles.platform, {

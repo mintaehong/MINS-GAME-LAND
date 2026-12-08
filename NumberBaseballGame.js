@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, translate } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -289,7 +290,7 @@ export default function NumberBaseballGame({ onExit }) {
               </Pressable>
             ))}
           </View>
-          <Text style={styles.note}>{presentBest ? `최소 ${presentBest.guesses}회 · 최단 ${preciseClock(presentBest.time)}` : "아직 기록이 없어요"}</Text>
+          <Text style={styles.note}>{presentBest ? formatMessage`최소 ${presentBest.guesses}회 · 최단 ${preciseClock(presentBest.time)}` : "아직 기록이 없어요"}</Text>
           <GameButton label="혼자 하기" onPress={() => begin("solo")} />
           <View style={styles.modeRow}>
             <View style={styles.mode}><GameButton label="연승 모드" onPress={() => begin("streak")} secondary /></View>
@@ -316,7 +317,7 @@ export default function NumberBaseballGame({ onExit }) {
                   <Text style={styles.boardNumber}>{clock(elapsed)}</Text>
                 </View>
               </View>
-              <Text style={styles.note}>{mode === "streak" ? `${streak}연승 · ${configuration.label} · 최고 ${records.streak ?? 0}연승` : `${configuration.label} · ${configuration.digits}자리`}</Text>
+              <Text style={styles.note}>{mode === "streak" ? formatMessage`${streak}연승 · ${configuration.label} · 최고 ${records.streak ?? 0}연승` : formatMessage`${configuration.label} · ${configuration.digits}자리`}</Text>
               <ScrollView ref={history} style={styles.history} onContentSizeChange={() => history.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="always">
                 {active.guesses.length === 0 && <Text style={styles.empty}>첫 공에 도전해요</Text>}
                 {active.guesses.map((entry, index) => (
@@ -331,8 +332,8 @@ export default function NumberBaseballGame({ onExit }) {
                 <Text style={styles.memoLabel}>예상 번호</Text>
                 <View style={styles.memoSlots}>
                   {active.notes.map((digit, index) => (
-                    <Pressable key={index} accessibilityRole="button" accessibilityLabel={`예상 ${index + 1}번 자리`}
-                      accessibilityHint={digit ? `메모한 숫자 ${digit}` : "빈칸"} accessibilityState={{ selected: noteIndex === index }}
+                    <Pressable key={index} accessibilityRole="button" accessibilityLabel={formatMessage`예상 ${index + 1}번 자리`}
+                      accessibilityHint={digit ? formatMessage`메모한 숫자 ${digit}` : translate("빈칸")} accessibilityState={{ selected: noteIndex === index }}
                       onPress={() => setNoteIndex(index)} style={[styles.memoSlot, noteIndex === index && styles.memoActive]}>
                       <Text style={styles.memoDigit}>{digit || "–"}</Text>
                     </Pressable>
@@ -349,7 +350,7 @@ export default function NumberBaseballGame({ onExit }) {
                   : key === "submit" ? draft.length !== configuration.digits
                     : key === "delete" ? draft.length === 0 : draft.includes(key) || draft.length === configuration.digits;
                 const label = key === "submit" ? (editingNote ? "메모 완료" : "확인") : key === "delete" ? "지우기" : key;
-                return <Pressable key={key} accessibilityRole="button" accessibilityLabel={label} disabled={disabled}
+                return <Pressable key={key} accessibilityRole="button" accessibilityLabel={translate(label)} disabled={disabled}
                   onPress={() => press(key)} style={({ pressed }) => [styles.key, key === "submit" && styles.submit, disabled && styles.disabled, pressed && styles.pressed]}>
                   <Text style={[styles.keyText, label === "메모 완료" && styles.memoDone]}>{key === "delete" ? "⌫" : label}</Text>
                 </Pressable>;
@@ -361,7 +362,7 @@ export default function NumberBaseballGame({ onExit }) {
         <View style={styles.center}>
           <MinMascot size={145} />
           <Text style={styles.headline}>{turn + 1}P에게 휴대폰을 건네요</Text>
-          <GameButton label={phase === "secret-pass" ? "2P 숫자 정하기" : `${turn + 1}P 추리 시작`}
+          <GameButton label={phase === "secret-pass" ? "2P 숫자 정하기" : formatMessage`${turn + 1}P 추리 시작`}
             onPress={() => {
               if (phase === "secret-pass") {
                 locked.current = false;
@@ -374,15 +375,15 @@ export default function NumberBaseballGame({ onExit }) {
           <View style={styles.center}>
             <MinReaction outcome={outcome} size={150} />
             <Text accessibilityRole="header" style={styles.headline}>
-              {duel ? battleResult === 0 ? "무승부!" : `${battleResult > 0 ? 1 : 2}P 승리!`
+              {duel ? battleResult === 0 ? "무승부!" : formatMessage`${battleResult > 0 ? 1 : 2}P 승리!`
                 : record ? "신기록!" : active.won ? "홈런! 정답!" : "경기 종료"}
             </Text>
             {duel ? players.map((entry, index) => (
-              <Text key={index} style={styles.note}>{index + 1}P · {entry.won ? `${entry.guesses.length}회 · ${preciseClock(entry.elapsed)}` : "미완주"} · 정답 {entry.answer}</Text>
+              <Text key={index} style={styles.note}>{index + 1}P · {entry.won ? formatMessage`${entry.guesses.length}회 · ${preciseClock(entry.elapsed)}` : "미완주"} · 정답 {entry.answer}</Text>
             )) : (
               <>
                 <Slots values={active.answer} length={configuration.digits} />
-                <Text style={styles.note}>{active.guesses.length}회 시도 · {preciseClock(active.elapsed)}{mode === "streak" ? ` · ${streak + Number(active.won)}연승` : ""}</Text>
+                <Text style={styles.note}>{active.guesses.length}회 시도 · {preciseClock(active.elapsed)}{mode === "streak" ? formatMessage` · ${streak + Number(active.won)}연승` : ""}</Text>
               </>
             )}
           </View>

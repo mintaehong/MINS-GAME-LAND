@@ -1,5 +1,6 @@
+import { LocalizedText as Text, translate } from "./localization";
 import React, { useEffect, useRef } from "react";
-import { Animated, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { colors as c } from "./theme";
 
@@ -47,7 +48,7 @@ export function MinReaction({ outcome, size = 112 }) {
   }, [motion, outcome]);
 
   return (
-    <Animated.View accessibilityRole="image" accessibilityLabel={reaction.label} testID={`min-reaction-${outcome}`}
+    <Animated.View accessibilityRole="image" accessibilityLabel={translate(reaction.label)} testID={`min-reaction-${outcome}`}
       pointerEvents="none" style={[styles.reaction, { width: size, height: size, transform: [
         { scale: motion.interpolate({ inputRange: [0, 1], outputRange: [.78, 1] }) },
       ] }]}>
@@ -64,7 +65,7 @@ export function MinReaction({ outcome, size = 112 }) {
 export function GameHeader({ title, onExit, mood = "play", outcome, dark = false }) {
   return (
     <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel="게임 목록" onPress={onExit}
+      <Pressable accessibilityRole="button" accessibilityLabel={translate("게임 목록")} onPress={onExit}
         style={({ pressed }) => [styles.back, dark && styles.darkBack, pressed && styles.pressed]}>
         <Svg height={20} width={20} viewBox="0 0 20 20" accessible={false}>
           <Path d="M17 10H4m0 0 6-6m-6 6 6 6" fill="none" stroke={c.text} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />

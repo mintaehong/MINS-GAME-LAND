@@ -1,5 +1,6 @@
+import { LocalizedText as Text } from "./localization";
 import React from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { colors as c } from "./theme";
 
 export default function GameButton({ label, onPress, secondary = false, dark = false }) {

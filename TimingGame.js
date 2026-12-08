@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, ScrollView, StatusBar, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
@@ -28,7 +29,7 @@ function Result({ times, target, battle, personalBest, outcome, size }) {
   const mood = getMood(battle ? Math.min(...errors) : errors[0]);
   const motion = useRef(new Animated.Value(0)).current;
   const title = personalBest ? "신기록!" : battle
-    ? errors[0] === errors[1] ? "무승부!" : `${errors[0] < errors[1] ? 1 : 2}P 승리!`
+    ? errors[0] === errors[1] ? "무승부!" : formatMessage`${errors[0] < errors[1] ? 1 : 2}P 승리!`
     : reactions[mood];
 
   useEffect(() => {
@@ -172,7 +173,7 @@ export default function TimingGame({ onExit }) {
           <>
             <View style={styles.stage}>
               <Text accessibilityLiveRegion="polite" style={[styles.state, running && styles.activeState]}>
-                {running ? (battle ? `${times.length + 1}P 측정 중` : "측정 중") : phase === "handoff" ? "턴 교대" : battle ? `${times.length + 1}P 차례` : "목표 시간"}
+                {running ? (battle ? formatMessage`${times.length + 1}P 측정 중` : "측정 중") : phase === "handoff" ? "턴 교대" : battle ? formatMessage`${times.length + 1}P 차례` : "목표 시간"}
               </Text>
               <Animated.View style={{ transform: [{ scale: pulse }] }}>
                 <Stopwatch size={artSize} />

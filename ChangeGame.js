@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, translate, LocalizedAnimatedText } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -18,7 +19,7 @@ const items = [
   { name: "자몽주스", icon: "M25 27h46L64 75H32zm-3 0h52m-25 13 5-23 12-7m-36 42h36" },
   { name: "조각케이크", icon: "M18 52 60 28l18 24v21H18zm0 0h60m-60 10h60m-20-35q-8-9 1-13 8 4 1 13" },
 ];
-const won = (amount) => `${amount.toLocaleString("ko-KR")}원`;
+const won = (amount) => formatMessage`${amount.toLocaleString("ko-KR")}원`;
 
 function countMoney(amount, omitted) {
   let count = 0;
@@ -73,7 +74,7 @@ function ItemArt({ item, size = 83 }) {
 function MoneyButton({ value, disabled, missing, onPress }) {
   const coin = value < 1000;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={missing ? `${won(value)} 없음` : won(value)}
+    <Pressable accessibilityRole="button" accessibilityLabel={translate(missing ? formatMessage`${won(value)} 없음` : won(value))}
       disabled={disabled || missing} onPress={onPress}
       style={({ pressed }) => [styles.money, missing && styles.missingMoney, pressed && styles.pressed]}>
       <Svg width={50} height={31} viewBox="0 0 50 31" accessible={false}>
@@ -198,7 +199,7 @@ export default function ChangeGame({ onExit }) {
     const nextLives = lives + (correct ? Number(recover) : -1);
     const nextScore = score + Number(correct);
     const ending = !next || nextLives === 0;
-    const message = expired ? "러시아워 시간 초과!" : correct ? "정확해요!" : `금액이 달라요! 정답 ${won(customer.paid - customer.price)}`;
+    const message = expired ? "러시아워 시간 초과!" : correct ? "정확해요!" : formatMessage`금액이 달라요! 정답 ${won(customer.paid - customer.price)}`;
 
     setQueue(updated);
     setScore(nextScore);
@@ -302,7 +303,7 @@ export default function ChangeGame({ onExit }) {
               <Text style={styles.headline}>{newBest ? "신기록!" : "영업 종료"}</Text>
               <Text style={styles.total}>{score}명</Text>
               <Text style={styles.caption}>최고 기록 {best}명</Text>
-              <Text style={styles.caption}>{inRush ? feedback : `${feedback} 정답은 ${won(customer.paid - customer.price)}`}</Text>
+              <Text style={styles.caption}>{inRush ? feedback : formatMessage`${feedback} 정답은 ${won(customer.paid - customer.price)}`}</Text>
             </View>
             <GameButton label="다시 하기" onPress={start} />
           </>
@@ -326,7 +327,7 @@ export default function ChangeGame({ onExit }) {
               <View style={styles.queue}>
                 {queue.map((entry, index) => (
                   <Pressable key={entry.customer.number} accessibilityRole="button"
-                    accessibilityLabel={`손님 ${index + 1}`}
+                    accessibilityLabel={formatMessage`손님 ${index + 1}`}
                     accessibilityState={{ selected: entry.customer.number === customer.number }}
                     disabled={!active || entry.status !== "waiting"} onPress={() => selectOrder(entry)}
                     style={[styles.order, entry.customer.number === customer.number && styles.selectedOrder, entry.status !== "waiting" && styles.closedOrder]}>
@@ -343,9 +344,9 @@ export default function ChangeGame({ onExit }) {
               {feedback === "정확해요!" && <View pointerEvents="none" style={styles.reactionBadge}>
                 <MinReaction outcome="success" size={61} />
               </View>}
-              {feedback === "정확해요!" && <Animated.Text style={[styles.bonus, {
+              {feedback === "정확해요!" && <LocalizedAnimatedText style={[styles.bonus, {
                 transform: [{ translateY: reaction.interpolate({ inputRange: [0, 1], outputRange: [8, -10] }) }],
-              }]}>+1</Animated.Text>}
+              }]}>+1</LocalizedAnimatedText>}
               <Text style={styles.item}>{customer.item.name}</Text>
               <View style={styles.ticket}>
                 <View style={styles.amount}><Text style={styles.caption}>가격</Text><Text style={styles.amountValue}>{won(customer.price)}</Text></View>
@@ -364,7 +365,7 @@ export default function ChangeGame({ onExit }) {
                 {denominations.map((value) => <MoneyButton key={value} value={value} disabled={!active} missing={customer.missing === value} onPress={() => add(value)} />)}
               </View>
               <Text accessibilityLiveRegion="polite" style={styles.feedback}>
-                {recovered ? "러시아워 성공! 기회 +1" : inRush ? (feedback ?? (rushMessage || "응대할 손님을 골라요")) : feedback === null ? "동전과 지폐를 골라요" : feedback === "정확해요!" ? feedback : `${feedback} 정답 ${won(customer.paid - customer.price)}`}
+                {recovered ? "러시아워 성공! 기회 +1" : inRush ? (feedback ?? (rushMessage || "응대할 손님을 골라요")) : feedback === null ? "동전과 지폐를 골라요" : feedback === "정확해요!" ? feedback : formatMessage`${feedback} 정답 ${won(customer.paid - customer.price)}`}
               </Text>
               {active && <GameButton label="거스름돈 주기" onPress={() => settle("submit")} />}
               {!active && <View style={styles.actionSpacer} />}

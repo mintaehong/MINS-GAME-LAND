@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText, translate } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -193,11 +194,11 @@ export default function CountGame({ onExit }) {
   useCompletedGameAd(done);
   const visible = phase === "show" || done;
   const outcome = runReaction({ record: done && record, success: phase === "correct", close: points > 0 && points >= best * .75 });
-  const question = round?.mode === "all" ? "몇 개였을까요?" : `${round?.target.name}, 몇 개였을까요?`;
-  const preview = round?.mode === "mixed" ? `${round.target.name}만 세어 봐요`
+  const question = round?.mode === "all" ? "몇 개였을까요?" : formatMessage`${round?.target.name}, 몇 개였을까요?`;
+  const preview = round?.mode === "mixed" ? formatMessage`${round.target.name}만 세어 봐요`
     : round?.mode === "surprise" ? "기습 질문! 물건을 기억해요" : "눈으로 세어 봐요";
   const message = phase === "show" ? preview : phase === "guess" ? question
-    : phase === "correct" ? `정답! +${earned}점` : record ? "신기록!" : chosen === null ? "시간 초과!" : "아깝다!";
+    : phase === "correct" ? formatMessage`정답! +${earned}점` : record ? "신기록!" : chosen === null ? "시간 초과!" : "아깝다!";
 
   return (
     <SafeAreaView style={styles.page}>
@@ -229,9 +230,9 @@ export default function CountGame({ onExit }) {
                 }]} />}
                 {phase === "guess" && <View style={[styles.bar, styles.answerBar, { width: `${100 * left / round.answerFor}%` }]} />}
               </View>
-              <Animated.Text accessibilityLiveRegion="polite" style={[styles.headline, phase === "correct" && {
+              <LocalizedAnimatedText accessibilityLiveRegion="polite" style={[styles.headline, phase === "correct" && {
                 transform: [{ translateY: reaction.interpolate({ inputRange: [0, 1], outputRange: [9, 0] }) }],
-              }]}>{message}</Animated.Text>
+              }]}>{message}</LocalizedAnimatedText>
               {(done || phase === "correct") && <MinReaction size={done ? 90 : 68}
                 outcome={outcome} />}
               <Animated.View style={[styles.board, { width: boardWidth, height: boardHeight }, done && {
@@ -249,7 +250,7 @@ export default function CountGame({ onExit }) {
               </Animated.View>
               {phase === "correct" && combo > 0 && <Text style={styles.combo}>COMBO {combo}</Text>}
               {done && <Text style={styles.caption}>
-                {chosen === null ? "시간 초과" : `내 답 ${chosen}개`} · 정답 {round.mode === "all" ? "" : `${round.target.name} `}{round.answer}개
+                {chosen === null ? "시간 초과" : formatMessage`내 답 ${chosen}개`} · 정답 {round.mode === "all" ? "" : `${translate(round.target.name)} `}{round.answer}개
               </Text>}
             </View>
             {done ? <GameButton label="다시 하기" onPress={start} /> : (
@@ -257,7 +258,7 @@ export default function CountGame({ onExit }) {
                 {phase === "show" ? round.options.map((number) => (
                   <View key={number} style={[styles.option, styles.waitingOption]} />
                 )) : round.options.map((number) => (
-                  <Pressable key={number} accessibilityRole="button" accessibilityLabel={`${number}개`}
+                  <Pressable key={number} accessibilityRole="button" accessibilityLabel={formatMessage`${number}개`}
                     disabled={phase !== "guess"} onPress={() => choose(number)}
                     style={({ pressed }) => [styles.option, phase === "correct" && number === chosen && styles.correctOption, pressed && styles.pressed]}>
                     <Text style={styles.answer}>{number}</Text>

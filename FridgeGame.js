@@ -1,6 +1,7 @@
+import { LocalizedText as Text, formatMessage, LocalizedAnimatedText } from "./localization";
 import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer } from "expo-audio";
@@ -139,7 +140,7 @@ function FridgeCell({ cell, outline, size, x, y, onPlace, full, dimmed, ...dragH
   const handlers = usePieceDrag({ piece: cell?.placement, fromBoard: true, ...dragHandlers });
   return (
     <View {...handlers} style={cell && Platform.OS === "web" ? styles.webBoardDrag : undefined}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${y + 1}행 ${x + 1}열`}
+      <Pressable accessibilityRole="button" accessibilityLabel={formatMessage`${y + 1}행 ${x + 1}열`}
         onPress={() => { if (!cell && !full) onPlace(x, y); }} disabled={full && !cell}
         style={[styles.cell, { width: size, height: size }, cell && !dimmed && [
           styles.occupiedCell, outline, { backgroundColor: cell.food.color },
@@ -393,11 +394,11 @@ export default function FridgeGame({ onExit }) {
           {!full && message === "이 자리는 좁아요" && <View pointerEvents="none" style={styles.reactionBadge}>
             <MinReaction outcome="close" size={68} />
           </View>}
-          <Animated.Text accessibilityLiveRegion="polite" style={[styles.prompt, full && {
+          <LocalizedAnimatedText accessibilityLiveRegion="polite" style={[styles.prompt, full && {
             transform: [{ translateY: pulse.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }],
           }]}>
             {message || (selected ? "끌어 놓거나 왼쪽 위 칸을 눌러요" : "식재료를 냉장고로 끌어 놓아요")}
-          </Animated.Text>
+          </LocalizedAnimatedText>
         </View>
         {full ? <GameButton label="다음 냉장고" onPress={advance} /> : (
             <ScrollView horizontal scrollEnabled={!drag} showsHorizontalScrollIndicator style={styles.trayScroll} contentContainerStyle={styles.tray}>
