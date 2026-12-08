@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -189,6 +190,7 @@ export default function CountGame({ onExit }) {
 
   const ready = phase === "ready";
   const done = phase === "done";
+  useCompletedGameAd(done);
   const visible = phase === "show" || done;
   const outcome = runReaction({ record: done && record, success: phase === "correct", close: points > 0 && points >= best * .75 });
   const question = round?.mode === "all" ? "몇 개였을까요?" : `${round?.target.name}, 몇 개였을까요?`;

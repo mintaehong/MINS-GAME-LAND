@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -155,6 +156,7 @@ export default function SignalGame({ onExit }) {
   const available = phase === "wait" || go;
   const battle = mode === "battle";
   const showResult = phase === "done" || phase === "handoff";
+  useCompletedGameAd(phase === "done");
   const currentPlayer = results.length + 1;
   const label = go ? "지금!" : phase === "wait" ? "멈춰" : feedback ? (last === "hit" ? `${times.at(-1)} ms` : "다시!") : "빨간불";
   const prompt = go ? "지금 눌러요!" : phase === "wait" ? "초록불을 기다려요"

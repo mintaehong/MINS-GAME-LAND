@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -156,6 +157,7 @@ export default function SliceGame({ onExit }) {
   }, [motion]);
 
   const complete = result !== null && index === foods.length - 1;
+  useCompletedGameAd(complete);
 
   function point(event) {
     if (Platform.OS === "web") {

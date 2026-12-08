@@ -18,6 +18,8 @@ import SliceGame from "./SliceGame";
 import OfficeGame from "./OfficeGame";
 import CountGame from "./CountGame";
 import NumberBaseballGame from "./NumberBaseballGame";
+import HomeAdBanner from "./HomeAdBanner";
+import { preloadGameAd } from "./gameAds";
 import { colors as c, gameTones } from "./theme";
 
 const gameScreens = {
@@ -125,11 +127,15 @@ function Home() {
         }}
         ListEmptyComponent={<Text style={styles.empty}>검색 결과가 없어요.</Text>}
       />
+      <HomeAdBanner />
     </SafeAreaView>
   );
 }
 
 export default function App() {
+  useEffect(() => {
+    preloadGameAd().catch(() => {});
+  }, []);
   return <SafeAreaProvider><StatusBar barStyle="dark-content" /><Home /></SafeAreaProvider>;
 }
 

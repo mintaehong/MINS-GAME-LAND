@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -114,6 +115,7 @@ export default function ChangeGame({ onExit }) {
   const record = useAudioPlayer(require("./assets/audio/record.wav"));
   const selected = picked.reduce((sum, value) => sum + value, 0);
   const done = lives === 0;
+  useCompletedGameAd(done);
   const active = customer !== null && feedback === null && !done;
   const inRush = queue.length > 0;
   const budget = inRush ? rushBudget(queue[0].customer) : customer?.limit;

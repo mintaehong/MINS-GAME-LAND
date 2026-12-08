@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -263,6 +264,7 @@ export default function NumberBaseballGame({ onExit }) {
   const settings = difficulties[difficulty];
   const presentBest = records?.[settings.id];
   const battleResult = phase === "result" && duel ? comparePlayers(players[0], players[1]) : 0;
+  useCompletedGameAd(phase === "result");
   const outcome = runReaction({
     record, success: duel ? battleResult !== 0 : !!active?.won,
     close: duel || (last && last.strikes >= configuration.digits - 1),

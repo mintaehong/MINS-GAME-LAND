@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, ScrollView, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -87,6 +88,7 @@ export default function TimingGame({ onExit }) {
   const record = useAudioPlayer(require("./assets/audio/record.wav"));
   const battle = mode === "battle";
   const running = phase === "running";
+  useCompletedGameAd(phase === "result");
   const outcome = phase === "result" ? runReaction({
     record: personalBest,
     success: battle ? getError(times[0], target) !== getError(times[1], target) : times[0] === target,

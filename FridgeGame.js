@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, PanResponder, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -171,6 +172,7 @@ export default function FridgeGame({ onExit }) {
   const cellSize = boardSize / puzzle.side;
   const remaining = puzzle.pieces.filter((piece) => !placements.some(({ id }) => id === piece.id));
   const full = remaining.length === 0;
+  useCompletedGameAd(full);
   const filled = new Map();
   for (const placement of placements) {
     placement.cells.forEach(([dx, dy], index) => {

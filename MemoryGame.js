@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -174,6 +175,7 @@ export default function MemoryGame({ onExit }) {
   const gap = puzzle?.columns === 5 ? 6 : 8;
   const tileSize = puzzle ? (boardSize - gap * (puzzle.columns - 1)) / puzzle.columns : 0;
   const done = phase === "done";
+  useCompletedGameAd(done);
   const reveal = phase === "show" || phase === "clear" || done;
   const nextNumber = puzzle ? expectedNumber(puzzle, step) : 1;
   const outcome = runReaction({ record: done && record, success: phase === "clear", close: score > 0 && score >= best * .75 });

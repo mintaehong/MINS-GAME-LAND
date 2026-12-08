@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -178,6 +179,7 @@ export default function ColorGame({ onExit }) {
   }
 
   const matchFinished = battle && results.length === 2;
+  useCompletedGameAd(battle ? matchFinished : finished);
   const showBoard = running || finished;
   const wrongAnswer = finished && score < total;
   const outcome = runReaction({

@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -259,6 +260,7 @@ export default function OfficeGame({ onExit }) {
 
   const caught = frame.state === "caught";
   const ended = caught || frame.state === "done";
+  useCompletedGameAd(ended);
   const outcome = runReaction({
     record, success: !caught && scoreOf(frame) > 0, close: scoreOf(frame) > 0 && scoreOf(frame) >= bestPoints * .75,
   });

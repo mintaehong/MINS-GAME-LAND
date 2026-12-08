@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -129,6 +130,7 @@ export default function PuppyStackGame({ onExit }) {
   const offset = cameraOffset(frame);
   const fallDirection = frame.x < (frame.stack.at(-1)?.x ?? platform.x) ? -1 : 1;
   const done = frame.phase === "done";
+  useCompletedGameAd(done);
   const outcome = runReaction({ record, close: frame.score > 0 && frame.score >= best * .75 });
   const collapse = frame.collapse;
   const platformY = (floorY + offset) * scale;

@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -129,6 +130,7 @@ export default function MatchGame({ onExit }) {
 
   const done = score !== null;
   const gameOver = lives === 0;
+  useCompletedGameAd(gameOver);
   const great = done && score >= passingScore;
   const outcome = runReaction({
     record: newBest, success: !gameOver && great, close: score >= 90 || gameOver && total > 0 && total >= best * .75,

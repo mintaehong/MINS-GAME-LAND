@@ -1,3 +1,4 @@
+import { useCompletedGameAd } from "./gameAds";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -162,6 +163,7 @@ export default function BridgeGame({ onExit }) {
   }
 
   const done = run.phase === "done";
+  useCompletedGameAd(done);
   const falling = run.phase === "falling";
   const pathMotion = playing && run.steps > 0 ? animation.interpolate({ inputRange: [0, 1], outputRange: [-stepY, 0] }) : 0;
   const jumpY = animation.interpolate({ inputRange: [0, .45, 1], outputRange: falling ? [0, -8, 36] : [0, -15, 0] });
