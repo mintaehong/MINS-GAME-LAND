@@ -62,7 +62,7 @@ export function MinReaction({ outcome, size = 112 }) {
   );
 }
 
-export function GameHeader({ title, onExit, mood = "play", outcome, dark = false }) {
+export function GameHeader({ title, onExit, dark = false }) {
   return (
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel={translate("게임 목록")} onPress={onExit}
@@ -72,9 +72,6 @@ export function GameHeader({ title, onExit, mood = "play", outcome, dark = false
         </Svg>
       </Pressable>
       <Text accessibilityRole="header" style={[styles.title, dark && styles.darkTitle]}>{title}</Text>
-      <View pointerEvents="none" style={[styles.avatar, dark && styles.darkAvatar]}>
-        <MinMascot mood={outcome ? reactions[outcome].mood : mood} size={38} />
-      </View>
     </View>
   );
 }
@@ -95,18 +92,13 @@ const styles = StyleSheet.create({
   spriteWindow: { overflow: "hidden" },
   reaction: { alignItems: "center", justifyContent: "center", alignSelf: "center" },
   reactionHalo: { position: "absolute", borderRadius: 999 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 46, gap: 10 },
+  header: { flexDirection: "row", alignItems: "center", minHeight: 46, gap: 10, paddingRight: 54 },
   back: {
     width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderBottomWidth: 3,
     borderColor: c.text, backgroundColor: c.yellowLight, alignItems: "center", justifyContent: "center",
   },
   darkBack: { backgroundColor: c.primary },
   pressed: { transform: [{ scale: .93 }] },
-  title: { flexShrink: 1, color: c.text, fontSize: 22, fontWeight: "900", letterSpacing: -.8, textAlign: "center" },
+  title: { flex: 1, color: c.text, fontSize: 22, fontWeight: "900", letterSpacing: -.8, textAlign: "center" },
   darkTitle: { color: c.background },
-  avatar: {
-    width: 44, height: 44, borderRadius: 14, backgroundColor: c.skyLight,
-    borderColor: c.line, borderWidth: 1.5, alignItems: "center", justifyContent: "center",
-  },
-  darkAvatar: { backgroundColor: c.secondary, borderColor: c.secondary },
 });

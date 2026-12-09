@@ -12,7 +12,7 @@ import { colors as c } from "../../theme";
 import { GameHeader, MinReaction, StackPuppy, runReaction, gameUI } from "../../GameChrome";
 
 // The original key keeps records earned before the mascot change.
-const recordKey = "cat-stack.best";
+export const recordKey = "cat-stack.best";
 const boardHeight = 430;
 const spawnY = 45;
 const laneLeft = 42;
@@ -155,7 +155,7 @@ export default function PuppyStackGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="강아지 쌓기" onExit={onExit} outcome={done ? outcome : undefined} />
+        <GameHeader title="강아지 쌓기" onExit={onExit} />
         <View style={styles.scores}>
           <Text style={styles.caption}>쌓은 강아지 <Text style={styles.number}>{frame.score}</Text></Text>
           <Text style={styles.caption}>최고 기록 <Text style={styles.number}>{best ?? "–"}</Text></Text>

@@ -194,7 +194,7 @@ export default function ColorGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="너만 색이 달라" onExit={onExit} outcome={finished ? outcome : undefined} />
+        <GameHeader title="너만 색이 달라" onExit={onExit} />
 
         {!mode || !showBoard ? (
           <>

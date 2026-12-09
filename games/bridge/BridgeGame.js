@@ -11,7 +11,7 @@ import GameButton from "../../GameButton";
 import { colors as c } from "../../theme";
 import { GameHeader, MinMascot, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
-const recordKey = "bridge-game.best-points";
+export const recordKey = "bridge-game.best-points";
 const previewCount = 5;
 const stepLimit = (steps) => Math.max(550, 1900 - steps * 45);
 const pointsFor = (milliseconds) => milliseconds <= 250 ? 20 : 10;
@@ -175,7 +175,7 @@ export default function BridgeGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false} scrollEnabled={done}>
-        <GameHeader title="징검다리" onExit={onExit} outcome={done ? outcome : undefined} mood={falling ? "worry" : "play"} />
+        <GameHeader title="징검다리" onExit={onExit} />
         <View style={styles.hud}>
           <Text style={styles.caption}>점수 <Text style={styles.number}>{run.points}</Text></Text>
           <Text style={styles.caption}>건넌 돌 <Text style={styles.number}>{run.steps}</Text>개</Text>

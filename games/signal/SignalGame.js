@@ -174,8 +174,7 @@ export default function SignalGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false} scrollEnabled={phase === "done"}>
-        <GameHeader title="누르지 마!" onExit={onExit}
-          outcome={showResult ? outcome : feedback ? (last === "hit" ? "success" : "fail") : undefined} />
+        <GameHeader title="누르지 마!" onExit={onExit} />
         {showResult ? (
           <View style={styles.stage}>
             <MinReaction outcome={outcome} size={phase === "handoff" ? 104 : 136} />

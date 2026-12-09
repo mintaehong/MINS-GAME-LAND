@@ -2,6 +2,7 @@ export default {
   "민이게임천국": "Min’s Game Land", "민이": "Min’s", "게임천국": "Game Land", "미니게임": "Mini Games",
   "게임 검색": "Search games", " 플레이": ", play", " 준비 중": ", coming soon", "준비 중": "Coming soon", "검색 결과가 없어요.": "No games found.",
   "설정": "Settings", "언어": "Language", "기기 언어": "Device language", "닫기": "Close",
+  "신규 게임": "New game",
   "딱 10초": "Perfect Timing", "너만 색이 달라": "Odd Color Out", "강아지 쌓기": "Puppy Stack",
   "딱 맞춰": "Size Match", "거스름돈 주세요": "Make Change", "기억나?": "Remember It?",
   "냉장고 테트리스": "Fridge Puzzle", "누르지 마!": "Don’t Tap!", "징검다리": "Stepping Stones",

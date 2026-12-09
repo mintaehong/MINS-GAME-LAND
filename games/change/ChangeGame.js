@@ -285,7 +285,7 @@ export default function ChangeGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="거스름돈 주세요" onExit={onExit} outcome={done ? outcome : feedback === "정확해요!" ? "success" : undefined} />
+        <GameHeader title="거스름돈 주세요" onExit={onExit} />
         {customer === null ? (
           <>
             <View style={styles.intro}>

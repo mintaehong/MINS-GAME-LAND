@@ -1,19 +1,20 @@
 import { LocalizedText as Text, deviceLanguage, setLanguage, translate } from "./localization";
-import React, { useEffect, useRef, useState } from "react";
-import { Animated, BackHandler, Modal, Pressable, StatusBar, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
+import React, { useEffect, useState } from "react";
+import { BackHandler, FlatList, Image, Modal, Pressable, StatusBar, StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocales } from "expo-localization";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 import { games } from "./games";
 import { GameIcon } from "./GameArt";
-import { MinMascot } from "./GameChrome";
 import HomeAdBanner from "./HomeAdBanner";
 import GameButton from "./GameButton";
 import { startGameAds } from "./gameAds";
 import { colors as c, gameTones } from "./theme";
 
 const languageKey = "settings.language";
+const homeContentMaxWidth = 580;
+const homeRecordKeys = games.flatMap(({ recordKey }) => recordKey ? [recordKey] : []);
 const languageOptions = [
   { value: "system", label: "기기 언어" },
   { value: "ko", label: "한국어" },
@@ -46,35 +47,33 @@ function LanguageSettings({ visible, preference, onSelect, onClose }) {
   );
 }
 
-function SkyScenery() {
+const homeBanners = {
+  ko: require("./assets/home-banner-ko.png"),
+  en: require("./assets/home-banner-en.png"),
+};
+
+function HomeBanner({ language }) {
+  const { width } = useWindowDimensions();
+  const { left, right } = useSafeAreaInsets();
+  const bannerWidth = Math.min(homeContentMaxWidth, width - left - right);
+  const source = homeBanners[language];
+  const { width: imageWidth, height: imageHeight } = Image.resolveAssetSource(source);
+  const bannerHeight = bannerWidth * imageHeight / imageWidth;
+
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" viewBox="0 0 390 245" preserveAspectRatio="none" accessible={false}>
-        <Path d="M8 71c0-7 7-12 14-12 2-13 12-20 23-19 10 0 19 6 21 14 12-2 20 4 20 12 0 8-7 11-16 11H21C13 77 8 75 8 71Zm255-32c0-6 6-11 13-11 2-10 10-16 20-16 10 0 16 4 19 11 10-2 17 4 17 11 0 6-5 10-12 10h-45c-9 0-12-2-12-5Z" fill={c.white} opacity=".77" />
-        <Path d="M0 219q52-53 115-18 44-24 91 6 52-60 105-19 42-26 79 5v52H0Z" fill={c.green} />
-        <Path d="M0 233q69-36 133-8 54-15 103 2 65-30 154-10v28H0Z" fill="#91D28A" />
-        <Path d="M348 66l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm-166 77 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill={c.primary} stroke={c.text} strokeWidth="1.5" strokeLinejoin="round" />
-        <Circle cx="365" cy="118" r="4" fill={c.white} />
-        <Circle cx="184" cy="55" r="3" fill={c.white} />
-      </Svg>
+    <View style={[styles.banner, { height: bannerHeight }]} accessible accessibilityRole="header"
+      accessibilityLabel={translate("민이게임천국")}>
+      <Image source={source} style={styles.bannerImage} resizeMode="contain" fadeDuration={0} />
     </View>
   );
 }
 
-function Home({ preference, onSelectLanguage }) {
-  const { width } = useWindowDimensions();
+function Home({ language, preference, onSelectLanguage }) {
   const [activeGame, setActiveGame] = useState(null);
   const [search, setSearch] = useState("");
+  const [records, setRecords] = useState({});
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const entrance = useRef(new Animated.Value(0)).current;
-  const scroll = useRef(new Animated.Value(0)).current;
   const GameScreen = games.find((game) => game.id === activeGame)?.Screen;
-
-  useEffect(() => {
-    const animation = Animated.spring(entrance, { toValue: 1, speed: 15, bounciness: 5, useNativeDriver: true });
-    animation.start();
-    return () => animation.stop();
-  }, [entrance]);
 
   useEffect(() => {
     if (!activeGame) return;
@@ -83,6 +82,15 @@ function Home({ preference, onSelectLanguage }) {
       return true;
     });
     return () => back.remove();
+  }, [activeGame]);
+
+  useEffect(() => {
+    if (activeGame || !homeRecordKeys.length) return;
+    let mounted = true;
+    AsyncStorage.multiGet(homeRecordKeys).then((entries) => {
+      if (mounted) setRecords(Object.fromEntries(entries.filter(([, value]) => Number(value) > 0)));
+    }).catch(() => {});
+    return () => { mounted = false; };
   }, [activeGame]);
 
   if (GameScreen) return <GameScreen onExit={() => setActiveGame(null)} />;
@@ -94,21 +102,29 @@ function Home({ preference, onSelectLanguage }) {
 
   return (
     <SafeAreaView style={styles.homeSafe}>
-      <Animated.FlatList
+      <FlatList
         style={styles.page}
         data={matches}
         numColumns={3}
         keyExtractor={(game) => game.id}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.list}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: true })}
-        scrollEventThrottle={16}
         ListHeaderComponent={
           <>
-            <View style={styles.banner}>
-              <SkyScenery />
+            <HomeBanner language={language} />
+            <View style={styles.section}>
+              <Text accessibilityRole="header" style={[styles.sectionTitle, styles.homeSectionTitle]}>미니게임</Text>
+              <View style={styles.search}>
+                <Svg width={15} height={15} viewBox="0 0 20 20" accessible={false}>
+                  <Circle cx="8.5" cy="8.5" r="5" fill="none" stroke={c.muted} strokeWidth={2} />
+                  <Path d="m12.3 12.3 4.2 4.2" stroke={c.muted} strokeWidth={2} strokeLinecap="round" />
+                </Svg>
+                <TextInput accessibilityLabel={translate("게임 검색")} placeholder={translate("게임 검색")} placeholderTextColor={c.muted}
+                  value={search} onChangeText={setSearch} returnKeyType="search" style={styles.searchInput} />
+              </View>
               <Pressable accessibilityRole="button" accessibilityLabel={translate("설정")}
                 onPress={() => setSettingsOpen(true)}
                 style={({ pressed }) => [styles.settingsButton, pressed && styles.pressed]}>
@@ -118,38 +134,31 @@ function Home({ preference, onSelectLanguage }) {
                   <Circle cx="12" cy="12" r="3" fill="none" stroke={c.text} strokeWidth={1.8} />
                 </Svg>
               </Pressable>
-              <View style={styles.brand}>
-                <Text accessibilityRole="header" accessibilityLabel={translate("민이게임천국")} style={[styles.title, styles.titleAccent]}>민이</Text>
-                <Text style={styles.title}>게임천국</Text>
-                <Text style={styles.kicker}>MIN’S GAME LAND</Text>
-              </View>
-              <Animated.View pointerEvents="none" style={[styles.art, {
-                opacity: entrance,
-                transform: [
-                  { translateY: scroll.interpolate({ inputRange: [0, 240], outputRange: [0, 30], extrapolate: "clamp" }) },
-                  { scale: entrance.interpolate({ inputRange: [0, 1], outputRange: [.86, 1] }) },
-                ],
-              }]}>
-                <MinMascot size={Math.min(216, Math.max(154, width * .51))} />
-              </Animated.View>
-            </View>
-            <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>미니게임</Text>
-              <TextInput accessibilityLabel={translate("게임 검색")} placeholder={translate("게임 검색")} placeholderTextColor={c.muted}
-                value={search} onChangeText={setSearch} returnKeyType="search" style={styles.search} />
             </View>
           </>
         }
         renderItem={({ item }) => {
           const playable = Boolean(item.Screen);
+          const best = records[item.recordKey];
+          const detail = best ? `${translate("최고")} ${Number(best).toLocaleString()}` : translate(playable ? item.category : "준비 중");
           return (
             <Pressable disabled={!playable} accessibilityRole={playable ? "button" : undefined}
-              accessibilityLabel={translate(item.title) + translate(playable ? " 플레이" : " 준비 중")}
+              accessibilityLabel={`${translate(item.title)}. ${detail}${item.isNew ? `. ${translate("신규 게임")}` : ""}`}
               onPress={() => setActiveGame(item.id)}
               style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-              <View style={[styles.icon, { backgroundColor: gameTones[item.icon] }]}><GameIcon kind={item.icon} size={52} /></View>
-              <Text style={styles.gameTitle}>{item.title}</Text>
-              <Text style={styles.gameStatus}>{playable ? item.category : "준비 중"}</Text>
+              <View style={[styles.thumbnail, { backgroundColor: gameTones[item.icon] }]}>
+                {item.thumbnail
+                  ? <Image source={item.thumbnail} style={styles.thumbnailImage} resizeMode="cover" />
+                  : <GameIcon kind={item.icon} size={52} />}
+              </View>
+              <View style={styles.tileCopy}>
+                <Text style={styles.gameTitle} numberOfLines={2}>{item.title}</Text>
+                <View style={styles.tileMeta}>
+                  {item.isNew
+                    ? <Text style={styles.newBadge}>NEW</Text>
+                    : <Text style={[styles.gameStatus, best && styles.best]} numberOfLines={1}>{detail}</Text>}
+                </View>
+              </View>
             </Pressable>
           );
         }}
@@ -180,27 +189,24 @@ export default function App() {
     AsyncStorage.setItem(languageKey, value).catch(() => {});
   }
 
-  setLanguage(preference === "ko" || preference === "en" ? preference : deviceLanguage(locales));
+  const language = preference === "ko" || preference === "en" ? preference : deviceLanguage(locales);
+  setLanguage(language);
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
-      {preference === null ? <View style={styles.homeSafe} /> : <Home preference={preference} onSelectLanguage={selectLanguage} />}
+      {preference === null ? <View style={styles.homeSafe} /> : <Home language={language} preference={preference} onSelectLanguage={selectLanguage} />}
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  homeSafe: { flex: 1, backgroundColor: c.sky },
+  homeSafe: { flex: 1, backgroundColor: c.background },
   page: { flex: 1, backgroundColor: c.background },
-  list: { width: "100%", maxWidth: 580, alignSelf: "center", paddingHorizontal: 20, paddingBottom: 24 },
-  banner: { minHeight: 237, justifyContent: "center", backgroundColor: c.sky, marginHorizontal: -20, overflow: "hidden", borderBottomWidth: 2, borderBottomColor: c.text },
-  brand: { paddingLeft: 22, paddingBottom: 29, alignSelf: "flex-start", zIndex: 1 },
-  kicker: { alignSelf: "flex-start", color: c.white, backgroundColor: c.purple, fontSize: 10, fontWeight: "900", letterSpacing: .5, marginTop: 10, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7 },
-  title: { color: c.text, fontSize: 38, lineHeight: 43, fontWeight: "900", letterSpacing: -2.4, textShadowColor: c.white, textShadowOffset: { width: 1, height: 2 }, textShadowRadius: 1 },
-  titleAccent: { color: c.primary, fontSize: 45, lineHeight: 49, textShadowColor: c.text, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
-  art: { right: 3, bottom: 12, position: "absolute" },
-  settingsButton: { position: "absolute", zIndex: 2, top: 10, right: 10, width: 46, height: 46, borderRadius: 15,
-    borderWidth: 1.5, borderBottomWidth: 3, borderColor: c.text, backgroundColor: c.white, alignItems: "center", justifyContent: "center" },
+  list: { width: "100%", maxWidth: homeContentMaxWidth, alignSelf: "center", paddingHorizontal: 14, paddingBottom: 20 },
+  banner: { backgroundColor: c.sky, marginHorizontal: -14, overflow: "hidden" },
+  bannerImage: { width: "100%", height: "100%" },
+  settingsButton: { width: 44, height: 44, borderRadius: 14, borderWidth: 1.5, borderBottomWidth: 3,
+    borderColor: c.text, backgroundColor: c.white, alignItems: "center", justifyContent: "center" },
   settingsOverlay: { flex: 1, backgroundColor: "#2617449E", justifyContent: "center", alignItems: "center", padding: 24 },
   settingsPanel: { width: "100%", maxWidth: 360, backgroundColor: c.background, borderRadius: 24,
     borderWidth: 2, borderBottomWidth: 5, borderColor: c.text, padding: 20, gap: 10 },
@@ -209,14 +215,24 @@ const styles = StyleSheet.create({
     flexDirection: "row", backgroundColor: c.white, borderWidth: 1.5, borderColor: c.line, borderRadius: 12 },
   languageSelected: { backgroundColor: c.yellowLight, borderColor: c.text },
   languageLabel: { color: c.text, fontSize: 16, fontWeight: "800" },
-  section: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10, marginTop: 20, marginBottom: 15 },
-  sectionTitle: { color: c.text, fontSize: 24, fontWeight: "900", letterSpacing: -.7 },
-  search: { width: "46%", minHeight: 43, paddingHorizontal: 12, color: c.text, backgroundColor: c.white, borderRadius: 12, borderWidth: 1.5, borderColor: c.line },
-  row: { gap: "3.5%" },
-  tile: { width: "31%", alignItems: "center", marginBottom: 16, gap: 4 },
-  icon: { width: "100%", aspectRatio: 1.25, maxHeight: 103, borderRadius: 16, borderWidth: 1.5, borderBottomWidth: 4, borderColor: c.text, alignItems: "center", justifyContent: "center" },
+  section: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8, marginTop: 12, marginBottom: 10 },
+  sectionTitle: { color: c.text, fontSize: 22, fontWeight: "900", letterSpacing: -.6 },
+  homeSectionTitle: { flex: 1 },
+  search: { width: "38%", maxWidth: 154, minHeight: 36, paddingHorizontal: 8, gap: 5, flexDirection: "row",
+    alignItems: "center", backgroundColor: c.white, borderRadius: 11, borderWidth: 1, borderColor: c.line },
+  searchInput: { flex: 1, minWidth: 0, paddingVertical: 4, color: c.text, fontSize: 12, fontWeight: "700" },
+  row: { gap: "2.5%" },
+  tile: { width: "31.66%", marginBottom: 10, overflow: "hidden", backgroundColor: c.white,
+    borderWidth: 1.25, borderBottomWidth: 3, borderColor: c.text, borderRadius: 14 },
+  thumbnail: { width: "100%", aspectRatio: 1.12, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  thumbnailImage: { width: "100%", height: "100%" },
+  tileCopy: { minHeight: 57, paddingHorizontal: 6, paddingTop: 5, paddingBottom: 5, justifyContent: "space-between" },
+  tileMeta: { minHeight: 16, flexDirection: "row", alignItems: "center" },
   pressed: { transform: [{ scale: 0.95 }] },
-  gameTitle: { color: c.text, fontSize: 13, fontWeight: "900", textAlign: "center", marginTop: 2 },
-  gameStatus: { color: c.muted, fontSize: 11, fontWeight: "700" },
+  gameTitle: { color: c.text, fontSize: 12, lineHeight: 15, fontWeight: "900" },
+  gameStatus: { flexShrink: 1, color: c.muted, fontSize: 10, fontWeight: "700" },
+  best: { color: c.purple, fontWeight: "900" },
+  newBadge: { overflow: "hidden", backgroundColor: c.primary, color: c.text, borderRadius: 4,
+    paddingHorizontal: 5, fontSize: 9, lineHeight: 15, fontWeight: "900" },
   empty: { color: c.muted, textAlign: "center", padding: 20 },
 });

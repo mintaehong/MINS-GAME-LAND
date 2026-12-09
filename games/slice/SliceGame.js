@@ -259,7 +259,7 @@ export default function SliceGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false} scrollEnabled={!!result}>
-        <GameHeader title="정확히 반반" onExit={onExit} outcome={result ? outcome : undefined} />
+        <GameHeader title="정확히 반반" onExit={onExit} />
         {!complete && <View style={styles.hud}>
           <Text style={styles.caption}><Text style={styles.value}>{index + 1}</Text> / {foods.length}</Text>
           <Text style={styles.caption}>점수 <Text style={styles.value}>{total}</Text></Text>

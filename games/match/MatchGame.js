@@ -10,7 +10,7 @@ import GameButton from "../../GameButton";
 import { colors as c } from "../../theme";
 import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
-const recordKey = "match-circle.best-run";
+export const recordKey = "match-circle.best-run";
 const startingSize = .1;
 const startingLives = 3;
 const passingScore = 95;
@@ -141,7 +141,7 @@ export default function MatchGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false} scrollEnabled={gameOver}>
-        <GameHeader title="딱 맞춰" onExit={onExit} outcome={done ? outcome : undefined} />
+        <GameHeader title="딱 맞춰" onExit={onExit} />
         <View style={styles.stage}>
           <View style={styles.hud}>
             <Text style={styles.caption}>라운드 <Text style={styles.best}>{round}</Text></Text>

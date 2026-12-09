@@ -147,7 +147,7 @@ export default function TimingGame({ onExit }) {
     <SafeAreaView style={[styles.page, running && styles.activePage]}>
       <StatusBar barStyle={running ? "light-content" : "dark-content"} />
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="딱 10초" onExit={onExit} outcome={outcome} dark={running} />
+        <GameHeader title="딱 10초" onExit={onExit} dark={running} />
         {mode === null ? (
           <>
             <View style={styles.stage}>

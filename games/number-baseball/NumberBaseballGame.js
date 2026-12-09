@@ -273,7 +273,7 @@ export default function NumberBaseballGame({ onExit }) {
 
   return (
     <SafeAreaView style={styles.page}>
-      <GameHeader title={title} onExit={onExit} outcome={phase === "result" ? outcome : undefined} />
+      <GameHeader title={title} onExit={onExit} />
       {phase === "menu" ? (
         <ScrollView contentContainerStyle={styles.menu} bounces={false}>
           <View style={styles.intro}>

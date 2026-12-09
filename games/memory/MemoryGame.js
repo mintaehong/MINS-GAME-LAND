@@ -190,7 +190,7 @@ export default function MemoryGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="기억나?" onExit={onExit} outcome={done || phase === "clear" ? outcome : undefined} />
+        <GameHeader title="기억나?" onExit={onExit} />
         {phase === "ready" ? (
           <>
             <View style={styles.stage}>

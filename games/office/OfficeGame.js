@@ -292,8 +292,7 @@ export default function OfficeGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={ended} bounces={false}>
-        <GameHeader title="월급 루팡" onExit={onExit} outcome={ended ? outcome : undefined}
-          mood={warning ? "worry" : recentClose ? "cheer" : "play"} />
+        <GameHeader title="월급 루팡" onExit={onExit} />
         <View style={styles.hud}>
           <Text style={styles.caption}>점수 <Text style={styles.value}>{scoreOf(frame).toFixed(1)}</Text></Text>
           <Text style={styles.caption}>폰 본 시간 <Text style={styles.value}>{seconds(frame.phone)}</Text>초</Text>

@@ -351,7 +351,7 @@ export default function FridgeGame({ onExit }) {
     <SafeAreaView style={styles.page}>
       <View ref={rootRef} collapsable={false} style={styles.dragRoot}>
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={!drag} bounces={false}>
-        <GameHeader title="냉장고 테트리스" onExit={onExit} outcome={full ? (newBest ? "record" : "success") : undefined} />
+        <GameHeader title="냉장고 테트리스" onExit={onExit} />
 
         <View style={styles.hud}>
           <Text style={styles.caption}>냉장고 <Text style={styles.value}>{level}</Text></Text>

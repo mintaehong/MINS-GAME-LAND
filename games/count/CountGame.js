@@ -11,7 +11,7 @@ import GameButton from "../../GameButton";
 import { colors as c } from "../../theme";
 import { GameHeader, MinReaction, runReaction, gameUI } from "../../GameChrome";
 
-const recordKey = "count-game.best-points";
+export const recordKey = "count-game.best-points";
 const objects = [
   { name: "쿠키", shape: "M20 3c5 0 6 5 9 6 6 0 9 4 8 9 2 4 0 9-4 11-1 6-6 8-11 6-4 4-10 2-12-2-6 0-9-5-7-10-4-4-2-9 3-12 1-6 7-8 14-8Z", detail: "M11 15h1m14-3h1m-10 10h1m12 3h1m-17 6h1", fill: "#FFC38E" },
   { name: "별", shape: "M20 2l5 11 12 2-9 9 3 12-11-6-11 6 2-12-9-9 13-2Z", detail: "M15 20h1m8 0h1m-7 5q2 3 4 0", fill: "#FFE19C" },
@@ -203,7 +203,7 @@ export default function CountGame({ onExit }) {
   return (
     <SafeAreaView style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <GameHeader title="몇 개게?" onExit={onExit} outcome={done || phase === "correct" ? outcome : undefined} />
+        <GameHeader title="몇 개게?" onExit={onExit} />
         {ready ? (
           <>
             <View style={styles.intro}>
